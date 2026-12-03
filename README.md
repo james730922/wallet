@@ -36,6 +36,8 @@ HTTP 請求 → controller → service → repository → MySQL／Redis
 
 例如：`infrastructure/db` 建立資料庫連線，`repository/user` 使用連線查會員，`service/auth` 驗證登入資格，最後由 controller 回傳 `LoginResponse`。
 
+Controller 的共用請求／回應處理位於 `service/internal/controller/handler/handler_ctx.go`：`BindRequest` 沿用既有 JSON／GET query 解析與驗證，失敗時記錄錯誤並寫入錯誤回應，呼叫端須立即 `return`；`WriteResult` 統一處理 Service 回傳的結果與錯誤，保留既有 HTTP 狀態、JSON 格式和輸出失敗處理。路徑參數解析、回應資料轉換及授權 middleware 的 `Abort`／`Next` 仍由各自流程處理。
+
 其他位置：
 
 - `cmd/zqbapis/`：應用程式執行入口。

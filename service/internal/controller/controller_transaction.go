@@ -27,22 +27,12 @@ type transactionController struct {
 
 func (mc *transactionController) List(ctx *gin.Context) {
 	var req request.TransactionRequest
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := mc.core.List(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (mc *transactionController) Detail(ctx *gin.Context) {
@@ -54,13 +44,5 @@ func (mc *transactionController) Detail(ctx *gin.Context) {
 	}
 
 	resp, err := mc.core.Detail(ctxs.GetSelfContext(ctx), id)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }

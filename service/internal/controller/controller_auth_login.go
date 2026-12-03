@@ -5,7 +5,6 @@ import (
 
 	"github.com/james730922/wallet/service/internal/controller/handler"
 	"github.com/james730922/wallet/service/internal/dto/request"
-	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 	"github.com/james730922/wallet/service/internal/service/auth"
 	"github.com/james730922/wallet/service/internal/utils/ctxs"
 )
@@ -42,152 +41,76 @@ type authLoginController struct {
 
 func (ly *authLoginController) IdentifierLogout(ctx *gin.Context) {
 	resp, err := ly.core.IdentifierLogout(ctxs.GetSelfContext(ctx))
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (ly *authLoginController) Registration(ctx *gin.Context) {
 	var req request.RegistrationRequest
 
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := ly.core.Registration(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (ly *authLoginController) LoginWithPasswd(ctx *gin.Context) {
 	var req request.LoginRequest
 
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := ly.core.LoginWithPasswd(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (ly *authLoginController) UpdatePasswd(ctx *gin.Context) {
 	var req request.LoginUpdatePasswdRequest
 
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := ly.core.UpdatePasswd(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (ly *authLoginController) FirstUseSecurityPasswd(ctx *gin.Context) {
 	resp, err := ly.core.FirstUseSecurityPasswd(ctxs.GetSelfContext(ctx))
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (ly *authLoginController) ForgetSecurityPasswd(ctx *gin.Context) {
 	var req request.SecurityPasswdForgetRequest
 
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := ly.core.ForgetSecurityPasswd(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (ly *authLoginController) UpdateSecurityPasswd(ctx *gin.Context) {
 	var req request.SecurityPasswdUpdateRequest
 
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := ly.core.UpdateSecurityPasswd(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (ly *authLoginController) SecurityPasswdIdentifier(ctx *gin.Context) {
 	var req request.SecurityPasswdIdentifierRequest
 
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := ly.core.SecurityIdentifier(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }

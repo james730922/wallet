@@ -6,7 +6,6 @@ import (
 	"github.com/james730922/wallet/service/internal/controller/handler"
 	"github.com/james730922/wallet/service/internal/dto/response"
 	"github.com/james730922/wallet/service/internal/entity"
-	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 	"github.com/james730922/wallet/service/internal/repository/query"
 	"github.com/james730922/wallet/service/internal/service/bank"
 )
@@ -34,10 +33,7 @@ func (bk *bankController) List(ctx *gin.Context) {
 
 	resp := bk.arrangeResp(banks)
 
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, nil)
 }
 
 func (bk *bankController) arrangeResp(banks []*entity.BankCode) *response.BankListResponse {

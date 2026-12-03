@@ -5,7 +5,6 @@ import (
 
 	"github.com/james730922/wallet/service/internal/controller/handler"
 	"github.com/james730922/wallet/service/internal/dto/request"
-	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 	"github.com/james730922/wallet/service/internal/service/scanpaymember"
 	"github.com/james730922/wallet/service/internal/utils/ctxs"
 )
@@ -28,60 +27,30 @@ type scanPayController struct {
 
 func (ac *scanPayController) Scan(ctx *gin.Context) {
 	var req request.ScanPayScanRequest
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := ac.core.Scan(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (ac *scanPayController) Pay(ctx *gin.Context) {
 	var req request.ScanPayAddPayRequest
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := ac.core.Pay(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }
 
 func (ac *scanPayController) QRCode(ctx *gin.Context) {
 	var req request.ScanPayScanRequest
-	if err := handler.Ctx.BindJSON(ctx, &req); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
+	if !handler.BindRequest(ctx, &req) {
 		return
 	}
 
 	resp, err := ac.core.UploadQRCode(ctxs.GetSelfContext(ctx), &req)
-	if err != nil {
-		handler.Ctx.ResponseJSONError(ctx, err)
-		return
-	}
-
-	if err := handler.Ctx.ResponseJSONStatusOK(ctx, resp); err != nil {
-		logger.ApLog().Error(err)
-		handler.Ctx.ResponseJSONError(ctx, err)
-	}
+	handler.WriteResult(ctx, resp, err)
 }

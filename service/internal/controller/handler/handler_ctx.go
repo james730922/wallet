@@ -27,6 +27,28 @@ func newCtxHandler() CtxHandler { return CtxHandler{} }
 
 type CtxHandler struct{}
 
+// BindRequest 解析並驗證請求；失敗時記錄錯誤並回傳原有錯誤回應，呼叫端必須立即 return。
+func BindRequest(ctx *gin.Context, req interface{}) bool {
+	if err := Ctx.BindJSON(ctx, req); err != nil {
+		logger.ApLog().Error(err)
+		Ctx.ResponseJSONError(ctx, err)
+		return false
+	}
+	return true
+}
+
+// WriteResult 回傳 Service 的結果；沿用既有 HTTP 狀態、錯誤轉換與輸出失敗處理。
+func WriteResult(ctx *gin.Context, payload interface{}, err error) {
+	if err != nil {
+		Ctx.ResponseJSONError(ctx, err)
+		return
+	}
+	if err := Ctx.ResponseJSONStatusOK(ctx, payload); err != nil {
+		logger.ApLog().Error(err)
+		Ctx.ResponseJSONError(ctx, err)
+	}
+}
+
 func (eh CtxHandler) ResponseJSONStatusOK(ctx interface{}, payload interface{}) error {
 	return eh.responseJSON(ctx, http.StatusOK, payload)
 }
