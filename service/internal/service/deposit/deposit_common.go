@@ -25,7 +25,7 @@ type depositCommonUseCase struct {
 	categoryItem *depositCommonCategoryItem
 }
 
-// 會員入款
+// Order 會員入款
 func (de *depositCommonUseCase) Order(ctx context.Context, cond *entity.Deposit) (int64, error) {
 	return de.order.Handler(ctx, cond)
 }

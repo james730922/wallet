@@ -18,7 +18,7 @@ func newSecurityPasswdIdentifier() *securityPasswdIdentifier {
 
 type securityPasswdIdentifier struct{}
 
-// 驗證驗證碼
+// Handler 驗證驗證碼
 func (hd *securityPasswdIdentifier) Handler(ctx context.Context, req *request.SecurityPasswdIdentifierRequest) (*response.SecurityPasswdIdentifierResponse, error) {
 	memberID, ok := ctxs.GetMemberID(ctx)
 	if !ok {

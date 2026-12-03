@@ -16,7 +16,7 @@ func newLoginMemberLogout() *loginMemberLogout {
 
 type loginMemberLogout struct{}
 
-// 登出
+// Handler 登出
 func (hd *loginMemberLogout) Handler(ctx context.Context) (*response.LogoutResponse, error) {
 	resp := &response.LogoutResponse{
 		Status: enums.LogoutStatusFailure,

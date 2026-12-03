@@ -40,7 +40,7 @@ type WalletMemberTypeDecimal struct {
 	FrozenAmount decimal.Decimal // '凍結額'
 }
 
-// 異動結果
+// WalletMemberModifyResult 異動結果
 type WalletMemberModifyResult struct {
 	CurrentTotalAmount decimal.Decimal // 原資產
 	ChangedTotalAmount decimal.Decimal // 異動後資產

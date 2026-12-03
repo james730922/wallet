@@ -16,17 +16,17 @@ func newMemberRepository() MemberRepository {
 }
 
 type MemberRepository interface {
-	// 建立會員
+	// Insert 建立會員
 	Insert(dc *gorm.DB, cond *entity.Member) error
-	// 取得會員資料
+	// First 取得會員資料
 	First(dc *gorm.DB, id int64) (*entity.Member, error)
-	// 更新會員資料
+	// Update 更新會員資料
 	Update(dc *gorm.DB, cond query.IUpdate) error
-	// 建立mapping
+	// InsertMapping 建立mapping
 	InsertMapping(dc *gorm.DB, cond *entity.MemberMapping) error
-	// 找會員
+	// GetMapping 找會員
 	GetMapping(dc *gorm.DB, cond query.IQuery) (*entity.MemberMapping, error)
-	// Update mapping
+	// UpdateMapping Update mapping
 	UpdateMapping(dc *gorm.DB, mapping *entity.MemberMapping) error
 	SetInitialSecurityPasswd(dc *gorm.DB, memberID int64, passwd string) (bool, error)
 	IncrementFailedAttempt(dc *gorm.DB, memberID int64) error

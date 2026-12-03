@@ -22,15 +22,15 @@ func newCommon() ICommon {
 }
 
 type ICommon interface {
-	/*入款*/
+	/*AddAmount 入款*/
 	//  AddAmount 入款
 	AddAmount(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error)
 
-	/*獎勵*/
+	/*AddBonus 獎勵*/
 	//  AddBonus 獲得獎勵金
 	AddBonus(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error)
 
-	/*人工調整帳務*/
+	/*SubtractAmount 人工調整帳務*/
 	// SubtractAmount 減少款項
 	SubtractAmount(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error)
 	// SubtractBonus 減少紅利
@@ -40,16 +40,16 @@ type ICommon interface {
 	FreezeAmount(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error)
 	// ReleaseAmount 退回預扣款
 	ReleaseAmount(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error)
-	// SubAmount 扣除凍結金額
+	// SubFreezeAmount SubAmount 扣除凍結金額
 	SubFreezeAmount(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error)
 
 	// BuyPoint 購買遊戲幣
 	BuyPoint(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error)
 
-	/*掃碼支付*/
+	/*ScanPaySubAmount 掃碼支付*/
 	ScanPaySubAmount(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error)
 
-	/*更新賣家錢包 (wellPay 使用)*/
+	/*PointInternal 更新賣家錢包 (wellPay 使用)*/
 	PointInternal(dc *gorm.DB, cond *query.WalletMemberUpdateCond, isCancel bool) (*entity.WalletMemberModifyResult, error)
 }
 

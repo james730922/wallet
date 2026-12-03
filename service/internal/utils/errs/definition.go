@@ -4,7 +4,7 @@ import (
 	"net/http"
 )
 
-// ErrorCode: httpStatus-code
+// ErrorCode ErrorCode: httpStatus-code
 // ex: 400-1
 type ErrorCode string
 
@@ -19,7 +19,7 @@ const (
 	statusServiceUnavailable httpStatus = http.StatusServiceUnavailable
 )
 
-// prefix code
+// PrefixCode prefix code
 type PrefixCode int
 
 const (
@@ -176,7 +176,7 @@ var (
 	WalletMemberJournalCreateFailed   = new(statusBadRequest, CodeWallet, 6, "会员钱包日志建立失败")
 )
 
-// order deposit
+// OrderDepositCreateFailed order deposit
 var (
 	OrderDepositCreateFailed = new(statusBadRequest, CodeOrder, 1, "入款申请失败")
 )

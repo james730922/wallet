@@ -151,7 +151,7 @@ func (z *zqbFileServer) FilePathForDB(path FilePath, fileName string, image []by
 	return forDBPath, nil
 }
 
-// fileName應直接使用mysql內的儲存值，也就是省略/zqb/app之前的URL
+// Delete fileName應直接使用mysql內的儲存值，也就是省略/zqb/app之前的URL
 func (z *zqbFileServer) Delete(fileName string) (bool, error) {
 	return z.fs.Delete(config.FileServer().GetInternalFolder() + fileName)
 }
@@ -165,7 +165,7 @@ func (z *zqbFileServer) URL(fileName string, opt ...FuncURLOpt) string {
 	return config.FileServer().GetPath() + o.URL()
 }
 
-// Resp 回傳圖片時禁止用這方法。
+// InternalURL Resp 回傳圖片時禁止用這方法。
 // 用於 server 對 fileserver 取圖片（走內網）。
 func (z *zqbFileServer) InternalURL(fileName string, opt ...FuncURLOpt) string {
 	o := &URLOpt{FileName: fileName}

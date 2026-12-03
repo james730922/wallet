@@ -36,7 +36,7 @@ func (s DepositStatus) Name() string {
 	return names[s]
 }
 
-// 給予APP充值狀態顯示
+// MemberName 給予APP充值狀態顯示
 func (s DepositStatus) MemberName() string {
 	names := [...]string{
 		"待确认",

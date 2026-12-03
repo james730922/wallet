@@ -2,7 +2,7 @@ package config
 
 type DBHandler struct{}
 
-// 預設過期秒數
+// GetRawSQLRoot 預設過期秒數
 func (DBHandler) GetRawSQLRoot() string {
 	return appConf.v.GetString("db.raw_sql_root")
 }

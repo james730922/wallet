@@ -49,7 +49,7 @@ func (OrderScanPay) TableName() string {
 	return "order_scanpay"
 }
 
-// 統計
+// OrderScanPaySummary 統計
 type OrderScanPaySummary struct {
 	Status  int             `gorm:"column:status"`  // 狀態
 	Numbers int64           `gorm:"column:numbers"` // 筆數

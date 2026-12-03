@@ -41,7 +41,7 @@ func MaskQQ(qq string) string {
 	}
 }
 
-// 姓名隐码规则
+// MaskName 姓名隐码规则
 // 长度1不码
 // 长度2码第2码
 // 长度3码以上显示头尾的字, 中间隐码最多显示3码
@@ -71,7 +71,7 @@ func maskTimes(nameLen, maskLenLimit int) int {
 	return times
 }
 
-// 卡號隐码规则
+// MaskCardNumber 卡號隐码规则
 // 长度>6僅顯示後6碼
 // 长度2~6隱前半部
 // 长度1不隱碼
@@ -93,7 +93,7 @@ func MaskCardNumber(cardNumber string) string {
 	}
 }
 
-// APP卡號隐码规则
+// AppMaskCardNumber APP卡號隐码规则
 // 长度>4僅顯示後4碼
 // 长度2~4隱前半部
 // 长度1不隱碼
@@ -117,7 +117,7 @@ func AppMaskCardNumber(cardNumber string) string {
 	}
 }
 
-// 姓名隐码规则
+// AppMaskName 姓名隐码规则
 // 长度1不引碼
 // 长度2码以上显示最後的字
 // 固定隱碼最大2位

@@ -13,17 +13,17 @@ func newMemberLevelRepository() MemberLevelRepository {
 }
 
 type MemberLevelRepository interface {
-	// 查找單一分級
+	// First 查找單一分級
 	First(dc *gorm.DB, cond query.IQuery) (*entity.MemberLevel, error)
-	// 列出所有分級
+	// List 列出所有分級
 	List(dc *gorm.DB) ([]*entity.MemberLevel, error)
-	// 更新註冊時的會員層級人數
+	// Update 更新註冊時的會員層級人數
 	Update(dc *gorm.DB, cond query.IUpdate) error
 }
 
 type memberLevelRepository struct{}
 
-// 查找單一分級
+// First 查找單一分級
 func (dao *memberLevelRepository) First(dc *gorm.DB, cond query.IQuery) (*entity.MemberLevel, error) {
 	var result entity.MemberLevel
 
@@ -34,7 +34,7 @@ func (dao *memberLevelRepository) First(dc *gorm.DB, cond query.IQuery) (*entity
 	return &result, nil
 }
 
-// 列出所有分級
+// List 列出所有分級
 func (dao *memberLevelRepository) List(dc *gorm.DB) ([]*entity.MemberLevel, error) {
 	var result []*entity.MemberLevel
 
@@ -46,7 +46,7 @@ func (dao *memberLevelRepository) List(dc *gorm.DB) ([]*entity.MemberLevel, erro
 	return result, nil
 }
 
-// 更新註冊時的會員層級人數
+// Update 更新註冊時的會員層級人數
 func (dao *memberLevelRepository) Update(dc *gorm.DB, cond query.IUpdate) error {
 	if err := dc.Model(entity.MemberLevel{}).
 		Where(cond.Where()).

@@ -24,17 +24,17 @@ func newMemberCommon() IMemberCommon {
 }
 
 type IMemberCommon interface {
-	// 用手機號找會員
+	// Find 用手機號找會員
 	Find(ctx context.Context, countryCode, mobile string) (*entity.Member, error)
-	// 找會員手機
+	// FindMobile 找會員手機
 	FindMobile(ctx context.Context, id int64) (*entity.MemberMapping, error)
-	// 取得會員資料
+	// Get 取得會員資料
 	Get(ctx context.Context, id int64) (*entity.Member, error)
-	// 建立會員以密碼登錄
+	// CreateWithPasswd 建立會員以密碼登錄
 	CreateWithPasswd(ctx context.Context, countryCode, mobile, passwd, qq, name string) (*entity.Member, error)
-	// 更新登入狀態或最後登入時間
+	// Update 更新登入狀態或最後登入時間
 	Update(ctx context.Context, cond *query.MemberUpdateCond) error
-	// 找mapping
+	// FindMapping 找mapping
 	FindMapping(ctx context.Context, cond *query.MemberMappingQuery) (*entity.MemberMapping, error)
 	FindMappingWithMobile(ctx context.Context, countryCode, mobile string) (*entity.MemberMapping, error)
 	FindMappingWithQQ(ctx context.Context, qq string) (*entity.MemberMapping, error)
@@ -42,7 +42,7 @@ type IMemberCommon interface {
 	SetInitialSecurityPasswd(ctx context.Context, memberID int64, passwd string) (bool, error)
 	RecordLoginFailure(ctx context.Context, memberID int64) error
 	ResetLoginFailures(ctx context.Context, memberID int64) error
-	// 驗證掃碼支付密碼
+	// CheckScanPayPasswd 驗證掃碼支付密碼
 	CheckScanPayPasswd(ctx context.Context, pwd string) error
 }
 

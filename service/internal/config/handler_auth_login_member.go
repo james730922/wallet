@@ -6,7 +6,7 @@ import (
 
 type LoginMemberHandler struct{}
 
-// token expiration min
+// GetMemberTokenExpiration token expiration min
 func (LoginMemberHandler) GetMemberTokenExpiration() time.Duration {
 	return zqbConf.v.GetDuration("auth.member_token_expiration") * time.Minute
 }

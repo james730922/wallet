@@ -12,6 +12,6 @@
 coverage.out
 coverage.out.tmp
 cmd/zqbapis/zqbapis
-api/
+/api/
 bin/
 dist/

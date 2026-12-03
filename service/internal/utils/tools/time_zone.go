@@ -18,7 +18,7 @@ const (
 	EasternTimeZone        = "(美东)"
 )
 
-// 解析RFC3339時間
+// ParseRFC3339 解析RFC3339時間
 func ParseRFC3339(timeRFC3339 string) (*time.Time, error) {
 	t, err := time.Parse(time.RFC3339, timeRFC3339)
 	if err != nil {
@@ -31,7 +31,7 @@ func ParseRFC3339(timeRFC3339 string) (*time.Time, error) {
 	return &t, nil
 }
 
-// 解析RFC3339時間
+// ParseRFC3339IgnoreNull 解析RFC3339時間
 // 因用於報表輸出，時間為空是合理狀態，故不打印錯誤訊息直接回空
 func ParseRFC3339IgnoreNull(timeRFC3339 string) *time.Time {
 	if timeRFC3339 == "" {
@@ -48,7 +48,7 @@ func ParseRFC3339IgnoreNull(timeRFC3339 string) *time.Time {
 	return &t
 }
 
-// 轉換為美東時區日期
+// ETZoneDate 轉換為美東時區日期
 func ETZoneDate(tp time.Time) (year int, month time.Month, day int) {
 	utcMinus4Zone := time.FixedZone("", offsetUTCMinus4)
 	return tp.In(utcMinus4Zone).Date()

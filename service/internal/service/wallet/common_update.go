@@ -285,7 +285,7 @@ func (w *commonUpdate) ReleaseAmount(dc *gorm.DB, cond *query.WalletMemberUpdate
 	return result, nil
 }
 
-// SubAmount 扣除凍結金額
+// SubFreezeAmount SubAmount 扣除凍結金額
 func (w *commonUpdate) SubFreezeAmount(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error) {
 	// 轉成 decimal 並校驗金額
 	dCondAmount := cond.Amount
@@ -387,7 +387,7 @@ func (w *commonUpdate) BuyPoint(dc *gorm.DB, cond *query.WalletMemberUpdateCond)
 	return result, nil
 }
 
-// 掃碼支付
+// ScanPaySubAmount 掃碼支付
 func (w *commonUpdate) ScanPaySubAmount(dc *gorm.DB, cond *query.WalletMemberUpdateCond) (*entity.WalletMemberModifyResult, error) {
 	// 轉成 decimal 並校驗金額
 	dCondAmount := cond.Amount

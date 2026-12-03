@@ -1,9 +1,9 @@
 package request
 
 type PagingRequest struct {
-	// page index
+	// PageIndex page index
 	PageIndex int32 `json:"page_index,omitempty" form:"page_index"`
-	// page size
+	// PageSize page size
 	PageSize int32 `json:"page_size,omitempty" form:"page_size"`
 }
 

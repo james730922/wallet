@@ -21,7 +21,7 @@ func newLoginMemberRegistration() *loginMemberRegistration {
 
 type loginMemberRegistration struct{}
 
-// 註冊會員
+// Handler 註冊會員
 func (hd *loginMemberRegistration) Handler(ctx context.Context, req *request.RegistrationRequest) (*response.RegistrationResponse, error) {
 	if err := self.registrationGuard.beforeAttempt(ctx); err != nil {
 		return nil, err

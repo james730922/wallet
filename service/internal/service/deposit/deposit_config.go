@@ -15,17 +15,17 @@ func newDepositConfig() IDepositConfig {
 }
 
 type IDepositConfig interface {
-	// 取得某會員的紅利設定（已經過綜合判斷）
+	// GetDepositConfigForMember 取得某會員的紅利設定（已經過綜合判斷）
 	GetDepositConfigForMember(memberID int64) (*entity.DepositConfigForMember, error)
-	// 取得某會員層級的紅利設定（已經過綜合判斷）
+	// GetDepositConfigForMemberLevel 取得某會員層級的紅利設定（已經過綜合判斷）
 	GetDepositConfigForMemberLevel(memberLevel int64) (*entity.DepositConfigForMemberLevel, error)
 
-	// 取得-全站
+	// GetDepositBaseConfig 取得-全站
 	GetDepositBaseConfig(ctx context.Context) (*entity.DepositConfig, error)
 
-	// 取得-依據會員級別
+	// GetDepositMemberLevelConfig 取得-依據會員級別
 	GetDepositMemberLevelConfig(query *query.DepositConfigMemberLevelQuery) (*entity.DepositConfigMemberLevel, error)
-	// 取得-依據會員個人
+	// GetDepositMemberConfig 取得-依據會員個人
 	GetDepositMemberConfig(memberID int64) (*entity.DepositConfigMember, error)
 }
 

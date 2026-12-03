@@ -21,21 +21,21 @@ func newLoginMember() ILoginMember {
 }
 
 type ILoginMember interface {
-	// 登出
+	// IdentifierLogout 登出
 	IdentifierLogout(ctx context.Context) (*response.LogoutResponse, error)
-	// 註冊
+	// Registration 註冊
 	Registration(ctx context.Context, req *request.RegistrationRequest) (*response.RegistrationResponse, error)
-	// 以密碼登錄
+	// LoginWithPasswd 以密碼登錄
 	LoginWithPasswd(ctx context.Context, req *request.LoginRequest) (*response.LoginResponse, error)
-	// 更新密碼
+	// UpdatePasswd 更新密碼
 	UpdatePasswd(ctx context.Context, req *request.LoginUpdatePasswdRequest) (*response.LoginUpdatePasswdResponse, error)
-	// 驗證使否首次安全密碼
+	// FirstUseSecurityPasswd 驗證使否首次安全密碼
 	FirstUseSecurityPasswd(ctx context.Context) (*response.SecurityPasswdFirstUseResponse, error)
-	// 忘記安全密碼
+	// ForgetSecurityPasswd 忘記安全密碼
 	ForgetSecurityPasswd(ctx context.Context, req *request.SecurityPasswdForgetRequest) (*response.SecurityPasswdForgetResponse, error)
-	// 更新安全密碼
+	// UpdateSecurityPasswd 更新安全密碼
 	UpdateSecurityPasswd(ctx context.Context, req *request.SecurityPasswdUpdateRequest) (*response.SecurityPasswdUpdateResponse, error)
-	// 安全密碼認證，取得安全碼 Token
+	// SecurityIdentifier 安全密碼認證，取得安全碼 Token
 	SecurityIdentifier(ctx context.Context, req *request.SecurityPasswdIdentifierRequest) (*response.SecurityPasswdIdentifierResponse, error)
 	// 滑動驗證註冊
 }
@@ -52,12 +52,12 @@ type loginMemberUseCase struct {
 	updateScanPayPasswd      *securityPasswdUpdate
 }
 
-// 登出
+// IdentifierLogout 登出
 func (lg *loginMemberUseCase) IdentifierLogout(ctx context.Context) (*response.LogoutResponse, error) {
 	return lg.logout.Handler(ctx)
 }
 
-// 註冊
+// Registration 註冊
 func (lg *loginMemberUseCase) Registration(ctx context.Context, req *request.RegistrationRequest) (*response.RegistrationResponse, error) {
 	return lg.regist.Handler(ctx, req)
 }

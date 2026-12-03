@@ -23,7 +23,7 @@ func newLoginMemberWithPasswd() *loginMemberWithPasswd {
 
 type loginMemberWithPasswd struct{}
 
-// 登陸會員
+// Handler 登陸會員
 func (hd *loginMemberWithPasswd) Handler(ctx context.Context, req *request.LoginRequest) (*response.LoginResponse, error) {
 	if err := hd.validateReq(req); err != nil {
 		logger.ApLog().Error(err)

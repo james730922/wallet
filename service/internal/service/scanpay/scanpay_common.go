@@ -20,12 +20,12 @@ type scanPayCommonUseCase struct {
 	pay *scanPayCommonOrderPay
 }
 
-// 下單
+// CreateOrder 下單
 func (uc *scanPayCommonUseCase) CreateOrder(ctx context.Context, cond *query.OrderScanPayCreateCond) (int64, error) {
 	return uc.add.Handler(ctx, cond)
 }
 
-// 付款
+// OrderPay 付款
 func (uc *scanPayCommonUseCase) OrderPay(ctx context.Context, cond *query.OrderScanPayToPayCond) (int64, error) {
 	return uc.pay.Handler(ctx, cond)
 }

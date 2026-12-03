@@ -19,7 +19,7 @@ func newUpdatePasswd() *updatePasswd {
 
 type updatePasswd struct{}
 
-// 使用目前密碼修改登入密碼
+// Handler 使用目前密碼修改登入密碼
 func (hd *updatePasswd) Handler(ctx context.Context, req *request.LoginUpdatePasswdRequest) (*response.LoginUpdatePasswdResponse, error) {
 	var token string
 

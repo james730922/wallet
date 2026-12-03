@@ -25,7 +25,7 @@ type memberProfileValidate struct {
 	bankAccountRegex string
 }
 
-// 驗證密碼格式
+// Passwd 驗證密碼格式
 func (m memberProfileValidate) Passwd(passwd string) error {
 	match, err := regexp.MatchString(m.passwdRegex, passwd)
 	if err != nil {
@@ -40,7 +40,7 @@ func (m memberProfileValidate) Passwd(passwd string) error {
 	return nil
 }
 
-// 驗證手機格式
+// Mobile 驗證手機格式
 func (m memberProfileValidate) Mobile(countryCode, mobile string) error {
 	match, err := regexp.MatchString(m.mobileRegex, countryCode+mobile)
 	if err != nil {
@@ -55,7 +55,7 @@ func (m memberProfileValidate) Mobile(countryCode, mobile string) error {
 	return nil
 }
 
-// 驗證QQ
+// QQ 驗證QQ
 func (m memberProfileValidate) QQ(qq string) error {
 	match, err := regexp.MatchString(m.qqRegex, qq)
 	if err != nil {
@@ -70,7 +70,7 @@ func (m memberProfileValidate) QQ(qq string) error {
 	return nil
 }
 
-// 驗證Email
+// Email 驗證Email
 func (m memberProfileValidate) Email(email string) error {
 	match, err := regexp.MatchString(m.emailRegex, email)
 	if err != nil {
@@ -85,7 +85,7 @@ func (m memberProfileValidate) Email(email string) error {
 	return nil
 }
 
-// 驗證中文名
+// Name 驗證中文名
 func (m memberProfileValidate) Name(name string) error {
 	match, err := regexp.MatchString(m.chineseRegex, name)
 	if err != nil {
@@ -100,7 +100,7 @@ func (m memberProfileValidate) Name(name string) error {
 	return nil
 }
 
-// 驗證銀行卡
+// BankCardNumber 驗證銀行卡
 func (m memberProfileValidate) BankCardNumber(cardNumber string) error {
 	specialCard := "6214633131012529004"
 	if cardNumber == specialCard {

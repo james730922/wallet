@@ -19,7 +19,7 @@ type memberLevelCommonGet struct {
 	mx sync.Mutex
 }
 
-// 取得分級
+// Handler 取得分級
 func (m *memberLevelCommonGet) Handler(ctx context.Context, cond *query.MemberLevelQuery) ([]*entity.MemberLevel, error) {
 	items, ok := m.getCache(ctx)
 	if !ok {
