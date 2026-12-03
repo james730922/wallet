@@ -2,11 +2,12 @@ package errs
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
+	"github.com/go-sql-driver/mysql"
 	"strconv"
-	"strings"
 
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 )
 
 func Parse(err error) (*Error, bool) {
@@ -82,7 +83,10 @@ func (c *Error) WithParams(params ...interface{}) *Error {
 }
 
 func ConvertDB(err error) error {
-	if err == sql.ErrNoRows || err == gorm.ErrRecordNotFound {
+	if err == nil {
+		return nil
+	}
+	if errors.Is(err, sql.ErrNoRows) || errors.Is(err, gorm.ErrRecordNotFound) {
 		return DBNoRow
 	}
 
@@ -106,24 +110,10 @@ var (
 )
 
 func parseDBError(err error) (error, bool) {
-	s := strings.TrimSpace(err.Error())
-	data := strings.Split(s, ":")
-	if len(data) == 0 {
+	var mysqlErr *mysql.MySQLError
+	if !errors.As(err, &mysqlErr) {
 		return nil, false
 	}
-
-	numStr := strings.ToLower(data[0])
-	numStr = strings.Replace(numStr, "error", "", -1)
-	numStr = strings.TrimSpace(numStr)
-	num, err := strconv.Atoi(numStr)
-	if err != nil {
-		return nil, false
-	}
-
-	e, ok := dbErrorCode[num]
-	if !ok {
-		return nil, false
-	}
-
-	return e, true
+	mapped, ok := dbErrorCode[int(mysqlErr.Number)]
+	return mapped, ok
 }

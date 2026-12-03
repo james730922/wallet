@@ -1,6 +1,8 @@
 package tools
 
-import "testing"
+import (
+	"testing"
+)
 
 func TestMaskPhoneNumber(t *testing.T) {
 	type args struct {
@@ -146,7 +148,6 @@ func Test_maskTimes(t *testing.T) {
 		})
 	}
 }
-
 
 func TestAppMaskCardNumber(t *testing.T) {
 	type args struct {

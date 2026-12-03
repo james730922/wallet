@@ -1,9 +1,11 @@
 package tools
 
-import "github.com/shopspring/decimal"
+import (
+	"github.com/shopspring/decimal"
+)
 
 // DecimalToFloat64 converts an exact internal amount only at an API boundary
-// whose protobuf contract still uses double.
+// whose JSON contract uses floating-point numbers.
 func DecimalToFloat64(value decimal.Decimal) float64 {
 	result, _ := value.Float64()
 	return result

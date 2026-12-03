@@ -2,6 +2,7 @@ package gozxing
 
 import (
 	"math/bits"
+	"strings"
 
 	errors "golang.org/x/xerrors"
 )
@@ -70,11 +71,11 @@ func ParseStringToBitMatrix(stringRepresentation, setString, unsetString string)
 				nRows++
 			}
 			pos++
-		} else if stringRepresentation[pos:pos+len(setString)] == setString {
+		} else if strings.HasPrefix(stringRepresentation[pos:], setString) {
 			pos += len(setString)
 			bits[bitsPos] = true
 			bitsPos++
-		} else if stringRepresentation[pos:pos+len(unsetString)] == unsetString {
+		} else if strings.HasPrefix(stringRepresentation[pos:], unsetString) {
 			pos += len(unsetString)
 			bits[bitsPos] = false
 			bitsPos++
@@ -127,9 +128,15 @@ func (b *BitMatrix) Flip(x, y int) {
 	b.bits[offset] ^= 1 << uint(x%32)
 }
 
+func (b *BitMatrix) FlipAll() {
+	max := len(b.bits)
+	for i := 0; i < max; i++ {
+		b.bits[i] = ^b.bits[i]
+	}
+}
+
 func (b *BitMatrix) Xor(mask *BitMatrix) error {
-	if b.width != mask.GetWidth() || b.height != mask.GetHeight() ||
-		b.rowSize != mask.GetRowSize() {
+	if b.width != mask.width || b.height != mask.height || b.rowSize != mask.rowSize {
 		return errors.New("IllegalArgumentException: input matrix dimensions do not match")
 	}
 	for y := 0; y < b.height; y++ {
@@ -221,6 +228,27 @@ func (b *BitMatrix) Rotate180() {
 			}
 		}
 	}
+}
+
+func (b *BitMatrix) Rotate90() {
+	newWidth := b.height
+	newHeight := b.width
+	newRowSize := (newWidth + 31) / 32
+	newBits := make([]uint32, newRowSize*newHeight)
+
+	for y := 0; y < b.height; y++ {
+		for x := 0; x < b.width; x++ {
+			offset := y*b.rowSize + (x / 32)
+			if ((b.bits[offset] >> (x & 0x1f)) & 1) != 0 {
+				newOffset := (newHeight-1-x)*newRowSize + (y / 32)
+				newBits[newOffset] |= 1 << (y & 0x1f)
+			}
+		}
+	}
+	b.width = newWidth
+	b.height = newHeight
+	b.rowSize = newRowSize
+	b.bits = newBits
 }
 
 func (b *BitMatrix) GetEnclosingRectangle() []int {

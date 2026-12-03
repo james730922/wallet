@@ -17,9 +17,8 @@ import (
 
 	"github.com/makiuchi-d/gozxing"
 	"github.com/makiuchi-d/gozxing/qrcode"
-	"github.com/nfnt/resize"
 
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 	"github.com/james730922/wallet/service/internal/utils/errs"
 )
 
@@ -110,11 +109,6 @@ func ImageCheck(imageData []byte) ([]byte, error) {
 		logger.ApLog().Error(err)
 		return nil, err
 	}
-
-	bounds := img.Bounds()
-	width := uint(bounds.Max.X)
-	height := uint(bounds.Max.Y)
-	img = resize.Resize(width, height, img, resize.Lanczos3)
 
 	out := &bytes.Buffer{}
 	switch format {

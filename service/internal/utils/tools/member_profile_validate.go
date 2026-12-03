@@ -3,9 +3,7 @@ package tools
 import (
 	"regexp"
 
-	"github.com/joeljunstrom/go-luhn"
-
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 	"github.com/james730922/wallet/service/internal/utils/errs"
 )
 
@@ -105,7 +103,7 @@ func (m memberProfileValidate) Name(name string) error {
 // 驗證銀行卡
 func (m memberProfileValidate) BankCardNumber(cardNumber string) error {
 	specialCard := "6214633131012529004"
-	if cardNumber == specialCard{
+	if cardNumber == specialCard {
 		return nil
 	}
 
@@ -118,7 +116,20 @@ func (m memberProfileValidate) BankCardNumber(cardNumber string) error {
 		return errs.CommonCardNumberLenError
 	}
 
-	if !luhn.Valid(cardNumber) {
+	sum := 0
+	double := false
+	for i := len(cardNumber) - 1; i >= 0; i-- {
+		digit := int(cardNumber[i] - '0')
+		if double {
+			digit *= 2
+			if digit > 9 {
+				digit -= 9
+			}
+		}
+		sum += digit
+		double = !double
+	}
+	if sum%10 != 0 {
 		return errs.CommonCardNumberInvalid
 	}
 

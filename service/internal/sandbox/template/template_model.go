@@ -1,6 +1,8 @@
 package template
 
-import "fmt"
+import (
+	"fmt"
+)
 
 type ITemplate interface {
 	Do()

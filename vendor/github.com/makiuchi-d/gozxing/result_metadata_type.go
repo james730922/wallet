@@ -72,6 +72,12 @@ const (
 	 * parity is given with it.
 	 */
 	ResultMetadataType_STRUCTURED_APPEND_PARITY
+
+	/**
+	 * Barcode Symbology Identifier.
+	 *  Note: According to the GS1 specification the identifier may have to replace a leading FNC1/GS character when prepending to the barcode content.
+	 */
+	ResultMetadataType_SYMBOLOGY_IDENTIFIER
 )
 
 func (t ResultMetadataType) String() string {
@@ -98,6 +104,8 @@ func (t ResultMetadataType) String() string {
 		return "STRUCTURED_APPEND_SEQUENCE"
 	case ResultMetadataType_STRUCTURED_APPEND_PARITY:
 		return "STRUCTURED_APPEND_PARITY"
+	case ResultMetadataType_SYMBOLOGY_IDENTIFIER:
+		return "SYMBOLOGY_IDENTIFIER"
 	default:
 		return "unknown metadata type"
 	}

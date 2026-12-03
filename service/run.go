@@ -1,10 +1,10 @@
 package service
 
 import (
+	"context"
 	"os"
 	"os/signal"
-
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
+	"syscall"
 )
 
 type Serve int
@@ -20,30 +20,16 @@ var (
 )
 
 type IServer interface {
-	Run()
+	Run(context.Context)
 }
 
 func Run(serv Serve) {
-	serverInterrupt()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
 	obj, ok := serverStrategy[serv]
 	if !ok {
 		panic("server strategy not found")
 	}
-	obj.Run()
-
-	select {}
-}
-
-func serverInterrupt() {
-	interrupt := make(chan os.Signal, 1)
-	signal.Notify(interrupt, os.Interrupt, os.Kill)
-
-	go func() {
-		select {
-		case c := <-interrupt:
-			logger.SysLog().Warnf("Server Shutdown, osSignal: %v", c)
-			os.Exit(0)
-		}
-	}()
+	obj.Run(ctx)
 }

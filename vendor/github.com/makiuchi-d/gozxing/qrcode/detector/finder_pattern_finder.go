@@ -51,7 +51,7 @@ func (f *FinderPatternFinder) Find(hints map[gozxing.DecodeHintType]interface{})
 	done := false
 	stateCount := make([]int, 5)
 	for i := iSkip - 1; i < maxI && !done; i += iSkip {
-		FinderPatternFinder_ClearCounts(stateCount)
+		FinderPatternFinder_doClearCounts(stateCount)
 		currentState := 0
 		for j := 0; j < maxJ; j++ {
 			if f.image.Get(j, i) {
@@ -76,14 +76,14 @@ func (f *FinderPatternFinder) Find(hints map[gozxing.DecodeHintType]interface{})
 									}
 								}
 							} else {
-								FinderPatternFinder_ShiftCounts2(stateCount)
+								FinderPatternFinder_doShiftCounts2(stateCount)
 								currentState = 3
 								continue
 							}
 							currentState = 0
-							FinderPatternFinder_ClearCounts(stateCount)
+							FinderPatternFinder_doClearCounts(stateCount)
 						} else {
-							FinderPatternFinder_ShiftCounts2(stateCount)
+							FinderPatternFinder_doShiftCounts2(stateCount)
 							currentState = 3
 						}
 					} else {
@@ -163,17 +163,25 @@ func FinderPatternFinder_foundPatternDiagonal(stateCount []int) bool {
 }
 
 func (f *FinderPatternFinder) GetCrossCheckStateCount() []int {
-	FinderPatternFinder_ClearCounts(f.crossCheckStateCount)
+	FinderPatternFinder_doClearCounts(f.crossCheckStateCount)
 	return f.crossCheckStateCount
 }
 
 func FinderPatternFinder_ClearCounts(counts []int) {
+	FinderPatternFinder_doClearCounts(counts)
+}
+
+func FinderPatternFinder_ShiftCounts2(stateCount []int) {
+	FinderPatternFinder_doShiftCounts2(stateCount)
+}
+
+func FinderPatternFinder_doClearCounts(counts []int) {
 	for x := 0; x < len(counts); x++ {
 		counts[x] = 0
 	}
 }
 
-func FinderPatternFinder_ShiftCounts2(stateCount []int) {
+func FinderPatternFinder_doShiftCounts2(stateCount []int) {
 	stateCount[0] = stateCount[2]
 	stateCount[1] = stateCount[3]
 	stateCount[2] = stateCount[4]
@@ -462,7 +470,6 @@ func (f *FinderPatternFinder) SelectBestPatterns() ([]*FinderPattern, gozxing.No
 	sort.Slice(f.possibleCenters, estimatedModuleComparator(f.possibleCenters))
 
 	distortion := math.MaxFloat64
-	squares := sort.Float64Slice{0, 0, 0}
 	bestPatterns := []*FinderPattern{nil, nil, nil}
 
 	for i := 0; i < len(f.possibleCenters)-2; i++ {
@@ -481,17 +488,37 @@ func (f *FinderPatternFinder) SelectBestPatterns() ([]*FinderPattern, gozxing.No
 					continue
 				}
 
-				squares[0] = square0
-				squares[1] = squaredDistance(fpj, fpk)
-				squares[2] = squaredDistance(fpi, fpk)
-				sort.Sort(squares)
+				a := square0
+				b := squaredDistance(fpj, fpk)
+				c := squaredDistance(fpi, fpk)
+
+				// sorts ascending - inlined
+				if a < b {
+					if b > c {
+						if a < c {
+							b, c = c, b
+						} else {
+							a, b, c = c, a, b
+						}
+					}
+				} else {
+					if b < c {
+						if a < c {
+							a, b = b, a
+						} else {
+							a, b, c = b, c, a
+						}
+					} else {
+						a, c = c, a
+					}
+				}
 
 				// a^2 + b^2 = c^2 (Pythagorean theorem), and a = b (isosceles triangle).
 				// Since any right triangle satisfies the formula c^2 - b^2 - a^2 = 0,
 				// we need to check both two equal sides separately.
 				// The value of |c^2 - 2 * b^2| + |c^2 - 2 * a^2| increases as dissimilarity
 				// from isosceles right triangle.
-				d := math.Abs(squares[2]-2*squares[1]) + math.Abs(squares[2]-2*squares[0])
+				d := math.Abs(c-2*b) + math.Abs(c-2*a)
 				if d < distortion {
 					distortion = d
 					bestPatterns[0] = fpi

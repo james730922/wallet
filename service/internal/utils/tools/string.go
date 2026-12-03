@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-//ConcatStrings concatenate many strings to one string
+// ConcatStrings concatenate many strings to one string
 func ConcatStrings(ss ...string) string {
 	var buf bytes.Buffer
 	for _, s := range ss {

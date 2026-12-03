@@ -5,15 +5,15 @@ import (
 	"os"
 	"testing"
 
-	"github.com/go-redis/redis/v7"
-	"github.com/jinzhu/gorm"
+	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/suite"
 	"go.uber.org/dig"
+	"gorm.io/gorm"
 
-	"github.com/james730922/wallet/service/internal/thirdparty/cache"
-	"github.com/james730922/wallet/service/internal/thirdparty/db"
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
-	redisCli "github.com/james730922/wallet/service/internal/thirdparty/redis"
+	"github.com/james730922/wallet/service/internal/infrastructure/cache"
+	"github.com/james730922/wallet/service/internal/infrastructure/db"
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
+	redisCli "github.com/james730922/wallet/service/internal/infrastructure/redis"
 	"github.com/james730922/wallet/service/internal/utils/tools"
 )
 

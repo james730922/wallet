@@ -1,6 +1,6 @@
 # gozxing A Barcode Scanning/Encoding Library for Go
 
-[![Build Status](https://travis-ci.org/makiuchi-d/gozxing.svg?branch=master)](https://travis-ci.org/makiuchi-d/gozxing)
+[![Build Status](https://github.com/makiuchi-d/gozxing/actions/workflows/main.yml/badge.svg)](https://github.com/makiuchi-d/gozxing/actions/workflows/main.yml)
 [![codecov](https://codecov.io/gh/makiuchi-d/gozxing/branch/master/graph/badge.svg)](https://codecov.io/gh/makiuchi-d/gozxing)
 
 [ZXing](https://github.com/zxing/zxing) is an open-source, multi-format 1D/2D barcode image processing library for Java.
@@ -14,7 +14,7 @@ This project is a port of ZXing core library to pure Go.
 |-------------|--------------------|--------------------|
 | QR Code     | :heavy_check_mark: | :heavy_check_mark: |
 | Data Matrix | :heavy_check_mark: | :heavy_check_mark: |
-| Aztec       |                    |                    |
+| Aztec       | :heavy_check_mark: |                    |
 | PDF 417     |                    |                    |
 | MaxiCode    |                    |                    |
 
@@ -82,5 +82,32 @@ func main() {
 	result, _ := qrReader.Decode(bmp, nil)
 
 	fmt.Println(result)
+}
+```
+
+### Generating CODE128 barcode
+
+```Go
+package main
+
+import (
+	"image/png"
+	"os"
+
+	"github.com/makiuchi-d/gozxing"
+	"github.com/makiuchi-d/gozxing/oned"
+)
+
+func main() {
+	// Generate a barcode image (*BitMatrix)
+	enc := oned.NewCode128Writer()
+	img, _ := enc.Encode("Hello, Gophers!", gozxing.BarcodeFormat_CODE_128, 250, 50, nil)
+
+	file, _ := os.Create("barcode.png")
+	defer file.Close()
+
+	// *BitMatrix implements the image.Image interface,
+	// so it is able to be passed to png.Encode directly.
+	_ = png.Encode(file, img)
 }
 ```

@@ -3,7 +3,7 @@ package tools
 import (
 	"regexp"
 
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 	"github.com/james730922/wallet/service/internal/utils/errs"
 )
 

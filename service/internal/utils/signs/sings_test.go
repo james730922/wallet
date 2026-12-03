@@ -6,8 +6,8 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"github.com/james730922/wallet/service/internal/models/model"
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
+	"github.com/james730922/wallet/service/internal/entity"
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 )
 
 // TestWalletMember 簽名驗證用 func ，如過要測試要另外寫
@@ -17,7 +17,7 @@ func TestWalletMember(t *testing.T) {
 	logger.TestMock()
 
 	type args struct {
-		s *model.WalletMember
+		s *entity.WalletMember
 	}
 
 	timeParse := func(val string) time.Time {
@@ -36,7 +36,7 @@ func TestWalletMember(t *testing.T) {
 		{
 			// 重新簽名的方法，例如發生簽名異常時使用
 			name: "重新簽名",
-			args: args{s: &model.WalletMember{
+			args: args{s: &entity.WalletMember{
 				MemberID:     1418496741044391936,
 				Balance:      decimal.RequireFromString("8677.07"),
 				TotalAmount:  decimal.RequireFromString("9077.07"),
@@ -50,7 +50,7 @@ func TestWalletMember(t *testing.T) {
 		{
 			// 到對應環境抓一筆正確的資料下來，驗證 sing 出來是否一樣
 			name: "簽名正確測試",
-			args: args{s: &model.WalletMember{
+			args: args{s: &entity.WalletMember{
 				MemberID:     1357236628237586432,
 				Balance:      decimal.RequireFromString("2620.44"),
 				TotalAmount:  decimal.RequireFromString("2620.44"),

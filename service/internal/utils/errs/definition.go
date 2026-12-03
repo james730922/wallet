@@ -1,6 +1,8 @@
 package errs
 
-import "net/http"
+import (
+	"net/http"
+)
 
 // ErrorCode: httpStatus-code
 // ex: 400-1
@@ -90,8 +92,8 @@ var (
 )
 
 var (
-	FrameworkContextErrorType      = new(statusBadRequest, CodeCommon, 201, "Context 型别错误")
-	FrameworkNotProtoBuf           = new(statusBadRequest, CodeCommon, 202, "型别不是protoBuf")
+	FrameworkContextErrorType = new(statusBadRequest, CodeCommon, 201, "Context 型别错误")
+
 	FrameworkRequestBodyParseError = new(statusBadRequest, CodeCommon, 203, "请求解析失败")
 	FrameworkIllegalParameter      = new(statusBadRequest, CodeCommon, 204, "请求参数错误")
 )
@@ -154,7 +156,6 @@ var (
 	LoginMemberRegistFailed                      = new(statusBadRequest, CodeAuth, 109, "注册失败")
 	LoginMemberRegistDuplicated                  = new(statusBadRequest, CodeAuth, 110, "账号已存在")
 	LoginMemberLoginFailed                       = new(statusBadRequest, CodeAuth, 111, "帐号/密码有误，请重新输入")
-	LoginMemberCaptchaValidateFailed             = new(statusBadRequest, CodeAuth, 114, "验证失败")
 )
 
 // member error code

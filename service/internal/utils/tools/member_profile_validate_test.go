@@ -1,6 +1,8 @@
 package tools
 
-import "testing"
+import (
+	"testing"
+)
 
 func Test_memberProfileValidate_BankAccount(t *testing.T) {
 	type args struct {

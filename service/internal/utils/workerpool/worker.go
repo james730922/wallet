@@ -1,6 +1,8 @@
 package workerpool
 
-import "github.com/james730922/wallet/service/internal/thirdparty/logger"
+import (
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
+)
 
 func newWorker(id int, dispatcher *dispatcher) *worker {
 	return &worker{

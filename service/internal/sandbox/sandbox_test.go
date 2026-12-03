@@ -6,14 +6,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-redis/redis/v7"
-	"github.com/jinzhu/gorm"
+	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/suite"
+	"gorm.io/gorm"
 
-	"github.com/james730922/wallet/service/internal/thirdparty/cache"
-	"github.com/james730922/wallet/service/internal/thirdparty/db"
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
-	redisCli "github.com/james730922/wallet/service/internal/thirdparty/redis"
+	"github.com/james730922/wallet/service/internal/infrastructure/cache"
+	"github.com/james730922/wallet/service/internal/infrastructure/db"
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
+	redisCli "github.com/james730922/wallet/service/internal/infrastructure/redis"
 	"github.com/james730922/wallet/service/internal/utils/tools"
 )
 
@@ -44,7 +44,7 @@ func (s *sandboxTestSuite) SetupSuite() {
 
 func (s *sandboxTestSuite) TestLocalMySQL() {
 	type testModel struct {
-		ID        uint64     `gorm:"column:id;primary_key;NOT NULL"`
+		ID        uint64     `gorm:"column:id;primaryKey;NOT NULL"`
 		Name      string     `gorm:"column:name;type:varchar(20)"`
 		Value     string     `gorm:"column:value;type:varchar(50)"`
 		CreatedAt *time.Time `gorm:"column:created_at;type:DATETIME(6);default:CURRENT_TIMESTAMP(6);NOT NULL"`
@@ -52,10 +52,10 @@ func (s *sandboxTestSuite) TestLocalMySQL() {
 	}
 
 	// Drop & create table
-	if s.db.HasTable(&testModel{}) {
-		s.db.DropTable(&testModel{})
+	if s.db.Migrator().HasTable(&testModel{}) {
+		s.db.Migrator().DropTable(&testModel{})
 	}
-	s.db.CreateTable(&testModel{})
+	s.db.Migrator().CreateTable(&testModel{})
 
 	// Insert & select
 	data1 := testModel{
@@ -69,7 +69,7 @@ func (s *sandboxTestSuite) TestLocalMySQL() {
 		Model(&testModel{}).Where("name = ?", data1.Name).First(&res1).Error)
 	s.Require().Equal(data1.Value, res1.Value)
 
-	s.db.DropTable(&testModel{})
+	s.db.Migrator().DropTable(&testModel{})
 }
 
 func (s *sandboxTestSuite) SetupTest() {

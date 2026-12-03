@@ -3,7 +3,7 @@ package password
 import (
 	"testing"
 
-	"github.com/james730922/wallet/service/internal/utils/conf"
+	"github.com/james730922/wallet/service/internal/config"
 	"github.com/james730922/wallet/service/internal/utils/signs"
 )
 
@@ -25,7 +25,7 @@ func TestHashAndVerify(t *testing.T) {
 }
 
 func TestVerifyLegacyHash(t *testing.T) {
-	conf.Mock()
+	config.Mock()
 	const salt = "legacy-salt"
 	legacy := signs.Hex("demo1234", salt)
 	valid, needsUpgrade, err := Verify(legacy, "demo1234", salt)

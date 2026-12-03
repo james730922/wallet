@@ -1,5 +1,4 @@
 # docker-compose.yaml
-version: "3"
 services:
   redis:
     image: redis:5.0.5-alpine
@@ -7,21 +6,22 @@ services:
     command: redis-server /etc/redis.conf
     restart: always
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - ./redis/redis.conf:/etc/redis.conf
   mysql:
-    image: mysql:5.7
+    image: mysql:8.0.46
     container_name: zqb-mysql
-    command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci --skip_character_set_client_handshake --default_time_zone='+0:00'
+    command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci --default_time_zone='+0:00'
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: demo_password
       MYSQL_DATABASE: zqb
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
-      - zqb_data_volume:/var/lib/mysql
-      - ./sql:/docker-entrypoint-initdb.d:ro
+      - zqb_mysql_8_data:/var/lib/mysql
+      - ./sql/DDL_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/DML_default_value.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
 volumes:
-  zqb_data_volume:
+  zqb_mysql_8_data:

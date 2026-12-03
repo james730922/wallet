@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"time"
@@ -9,8 +10,8 @@ import (
 	"github.com/google/uuid"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
-	"github.com/james730922/wallet/service/internal/utils/conf"
+	"github.com/james730922/wallet/service/internal/config"
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 	"github.com/james730922/wallet/service/internal/utils/ctxs"
 )
 
@@ -22,7 +23,9 @@ type ginMiddleware struct {
 }
 
 func (ys *ginMiddleware) middlewareGenSelfContext(ctx *gin.Context) {
-	self := ctx.Request.Context()
+	self, cancel := context.WithTimeout(ctx.Request.Context(), 15*time.Second)
+	defer cancel()
+	ctx.Request = ctx.Request.WithContext(self)
 	self = ctxs.SetSessionID(self, uuid.New().String())
 	self = ctxs.SetClientIP(self, ctx.ClientIP())
 	self = ctxs.SetReqHeaderUserAgent(self, ctx.GetHeader("User-Agent"))
@@ -76,7 +79,7 @@ func (ys *ginMiddleware) validateIsSimulator(ctx *gin.Context) {
 
 	ua, _ := ctxs.GetReqHeaderUserAgent(self)
 
-	if conf.Blacklist().GetSimulatorEnable() && strings.Contains(ua, "isSimulator") {
+	if config.Blacklist().GetSimulatorEnable() && strings.Contains(ua, "isSimulator") {
 		logger.AccessLog().Warnf("It is Simulator: [sessionID: %s], routing: %s, ua: %s",
 			sessionID,
 			routing,

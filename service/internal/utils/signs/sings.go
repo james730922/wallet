@@ -6,15 +6,16 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/james730922/wallet/service/internal/models/model"
-	"github.com/james730922/wallet/service/internal/utils/conf"
+	"github.com/james730922/wallet/service/internal/utils/pointer"
+
+	"github.com/james730922/wallet/service/internal/config"
+	"github.com/james730922/wallet/service/internal/entity"
 )
 
 func Hash(data []byte) [64]byte {
 	var buf bytes.Buffer
 	buf.Write(data)
-	buf.Write(conf.Sign().GetSalt())
+	buf.Write(config.Sign().GetSalt())
 
 	return sha512.Sum512(buf.Bytes())
 }
@@ -24,7 +25,7 @@ func Hex(args ...interface{}) string {
 	return fmt.Sprintf("%x", Hash([]byte(s)))
 }
 
-func WalletMember(s *model.WalletMember) string {
+func WalletMember(s *entity.WalletMember) string {
 	return Hex(
 		s.MemberID,
 		s.Balance,
@@ -37,7 +38,7 @@ func WalletMember(s *model.WalletMember) string {
 	)
 }
 
-func OrderBonus(s *model.OrderBonus) string {
+func OrderBonus(s *entity.OrderBonus) string {
 	return Hex(
 		s.ID,
 		s.MemberID,
@@ -53,7 +54,7 @@ func OrderBonus(s *model.OrderBonus) string {
 	)
 }
 
-func Deposit(s *model.Deposit) string {
+func Deposit(s *entity.Deposit) string {
 	return Hex(
 		s.ID,
 		s.MemberID,
@@ -70,7 +71,7 @@ func Deposit(s *model.Deposit) string {
 	)
 }
 
-func Transaction(s *model.Transaction) string {
+func Transaction(s *entity.Transaction) string {
 	return Hex(
 		s.ID,
 		s.MemberID,
@@ -92,13 +93,13 @@ func timeToString(t time.Time) string {
 	return t.UTC().Truncate(time.Second).String()
 }
 
-func OrderScanPay(s *model.OrderScanPay) string {
+func OrderScanPay(s *entity.OrderScanPay) string {
 	return Hex(
 		s.ID,
 		s.MemberID,
 		s.Amount,
 		s.Status,
-		aws.Int64Value(s.RecordID),
+		pointer.Value(s.RecordID),
 		timeToString(s.AddedTime),
 		timeToString(s.UpdatedTime),
 	)

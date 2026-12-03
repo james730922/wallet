@@ -1,10 +1,11 @@
 package tools
 
 import (
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
 	"os"
 	"path/filepath"
 	"runtime"
+
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 )
 
 func InitRootFolder(path string) {

@@ -29,21 +29,14 @@ auth:
   member_forget_security_passwd_token_expiration: 10
   # 登入失敗計數視窗與防暴力破解限制。
   member_login_attempt_window_sec: 300
-  member_login_account_max_attempts: 5
+  member_login_account_max_attempts: 3
   member_login_ip_max_attempts: 30
-  # 累積失敗達此值後，下一次登入必須通過 captcha。
-  member_login_captcha_after_attempts: 3
   # 限制同一個 API instance 同時執行 Argon2，避免記憶體尖峰。
   member_login_max_concurrent_hashes: 4
-  # 註冊即使關閉 captcha 仍會使用 Redis 進行 IP/device 限流。
+  # 註冊使用 Redis 進行 IP/device 限流。
   member_registration_attempt_window_sec: 3600
   member_registration_ip_max_attempts: 20
   member_registration_device_max_attempts: 5
-
-pyroscope:
-  enable: "false"
-  host: "http://localhost:4040"
-  application_name: "zqb-apis"
 
 observability:
   readiness_timeout_ms: 1000
@@ -56,13 +49,5 @@ observability:
 blacklist:
   login_name: []
   simulator_enable: "false"
-captcha:
-  geetest:
-    enable: "false"
-    id: ""
-    key: ""
-    salt: ""
-    by_pass_cycle_time_sec: 30
-
 database:
-  slave_switch: "true"
+  slave_switch: "false"

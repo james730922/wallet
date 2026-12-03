@@ -1,20 +1,26 @@
 package app
 
 import (
+	"context"
+	"errors"
+	"net"
+	"net/http"
+	"time"
+
 	"github.com/gin-gonic/gin"
 	"go.uber.org/dig"
 
-	"github.com/james730922/wallet/service/internal/controller/apictrl"
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
-	"github.com/james730922/wallet/service/internal/thirdparty/observability"
-	"github.com/james730922/wallet/service/internal/utils/conf"
+	"github.com/james730922/wallet/service/internal/config"
+	"github.com/james730922/wallet/service/internal/controller"
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
+	"github.com/james730922/wallet/service/internal/infrastructure/observability"
 )
 
 func NewApiServe(set apiServeSet) IApiServe {
 	return &apiServe{apiServeSet: set, middleware: newGinMiddleware()}
 }
 
-type IApiServe interface{ Run() }
+type IApiServe interface{ Run(context.Context) error }
 
 type apiServe struct {
 	apiServeSet
@@ -24,31 +30,58 @@ type apiServe struct {
 
 type apiServeSet struct {
 	dig.In
-	ApiController *apictrl.Controller
+	ApiController *controller.Controller
 	Metrics       *observability.Metrics
 	Tracing       *observability.Tracing
 }
 
-func (a *apiServe) Run() { go a.start() }
-
-func (a *apiServe) start() {
+func (a *apiServe) Run(ctx context.Context) error {
 	a.engine = gin.New()
-	if err := a.engine.SetTrustedProxies(conf.Service().GetTrustedProxies()); err != nil {
-		logger.SysLog().Panicf("configure trusted proxies failed: %v", err)
+	if err := a.engine.SetTrustedProxies(config.Service().GetTrustedProxies()); err != nil {
+		return err
 	}
 	a.globMiddleware()
 	a.appRouter()
-	address := conf.Service().GetApisHTTPAddress()
+	address := config.Service().GetApisHTTPAddress()
 	logger.SysLog().Infof("serve start [api], at => %s", address)
-	if err := a.engine.Run(address); err != nil {
-		logger.SysLog().Errorf("api serve stopped: %v", err)
+	server := &http.Server{Addr: address, Handler: a.engine, ReadHeaderTimeout: 5 * time.Second}
+	listener, err := net.Listen("tcp", address)
+	if err != nil {
+		return err
 	}
+	return serveHTTP(ctx, server, listener)
+}
+
+// Wait for in-flight handlers before returning to the owner of the DB/Redis pools.
+func serveHTTP(ctx context.Context, server *http.Server, listener net.Listener) error {
+	stopped := make(chan struct{})
+	finished := make(chan struct{})
+	go func() {
+		defer close(finished)
+		select {
+		case <-ctx.Done():
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			defer cancel()
+			if err := server.Shutdown(shutdownCtx); err != nil {
+				logger.SysLog().Warnf("http drain failed: %v", err)
+				_ = server.Close()
+			}
+		case <-stopped:
+		}
+	}()
+	err := server.Serve(listener)
+	close(stopped)
+	<-finished
+	if errors.Is(err, http.ErrServerClosed) {
+		return nil
+	}
+	return err
 }
 
 func (a *apiServe) globMiddleware() {
 	a.engine.Use(a.Tracing.Middleware())
 	a.engine.Use(a.Metrics.Middleware())
-	if conf.Log().GetGinLogEnable() {
+	if config.Log().GetGinLogEnable() {
 		a.engine.Use(gin.Logger())
 	}
 	a.engine.Use(gin.Recovery())
@@ -63,26 +96,25 @@ func (a *apiServe) appRouter() {
 
 	anonymous := a.engine.Group("/api")
 	anonymous.Use(a.middleware.validateIsSimulator)
-	anonymous.POST("/v1/registration", a.ApiController.AuthLogin.Registration)
-	anonymous.POST("/v1/login", a.ApiController.AuthLogin.LoginWithPasswd)
-	anonymous.POST("/v1/captcha/register", a.ApiController.AuthLogin.CaptchaGeeTestRegister)
+	anonymous.POST("/registration", a.ApiController.AuthLogin.Registration)
+	anonymous.POST("/login", a.ApiController.AuthLogin.LoginWithPasswd)
 
 	apis := a.engine.Group("/api")
 	apis.Use(a.middleware.validateIsSimulator)
 	apis.Use(a.ApiController.HttpAuthToken.MiddlewareAuth)
-	apis.POST("/v1/logout", a.ApiController.AuthLogin.IdentifierLogout)
-	apis.POST("/v1/update-pwd", a.ApiController.AuthLogin.UpdatePasswd)
-	apis.GET("/v1/security-passwd/first", a.ApiController.AuthLogin.FirstUseSecurityPasswd)
-	apis.POST("/v1/security-passwd/forget", a.ApiController.AuthLogin.ForgetSecurityPasswd)
-	apis.POST("/v1/security-passwd/update", a.ApiController.AuthLogin.UpdateSecurityPasswd)
-	apis.POST("/v1/security-passwd/identifier", a.ApiController.AuthLogin.SecurityPasswdIdentifier)
-	apis.GET("/v1/banks", a.ApiController.Bank.List)
-	apis.GET("/v1/deposit", a.ApiController.Deposit.List)
-	apis.GET("/v1/deposit/methods", a.ApiController.Deposit.Methods)
-	apis.POST("/v1/deposit/order", a.ApiController.Deposit.Order)
-	apis.GET("/v1/transaction", a.ApiController.Transaction.List)
-	apis.GET("/v1/transaction/detail/:id", a.ApiController.Transaction.Detail)
-	apis.POST("/v1/scan-pay/scan", a.ApiController.ScanPay.Scan)
-	apis.POST("/v1/scan-pay/pay", a.ApiController.ScanPay.Pay)
-	apis.POST("/v1/scan-pay/qrcode", a.ApiController.ScanPay.QRCode)
+	apis.POST("/logout", a.ApiController.AuthLogin.IdentifierLogout)
+	apis.POST("/update-pwd", a.ApiController.AuthLogin.UpdatePasswd)
+	apis.GET("/security-passwd/first", a.ApiController.AuthLogin.FirstUseSecurityPasswd)
+	apis.POST("/security-passwd/forget", a.ApiController.AuthLogin.ForgetSecurityPasswd)
+	apis.POST("/security-passwd/update", a.ApiController.AuthLogin.UpdateSecurityPasswd)
+	apis.POST("/security-passwd/identifier", a.ApiController.AuthLogin.SecurityPasswdIdentifier)
+	apis.GET("/banks", a.ApiController.Bank.List)
+	apis.GET("/deposit", a.ApiController.Deposit.List)
+	apis.GET("/deposit/methods", a.ApiController.Deposit.Methods)
+	apis.POST("/deposit/order", a.ApiController.Deposit.Order)
+	apis.GET("/transaction", a.ApiController.Transaction.List)
+	apis.GET("/transaction/detail/:id", a.ApiController.Transaction.Detail)
+	apis.POST("/scan-pay/scan", a.ApiController.ScanPay.Scan)
+	apis.POST("/scan-pay/pay", a.ApiController.ScanPay.Pay)
+	apis.POST("/scan-pay/qrcode", a.ApiController.ScanPay.QRCode)
 }

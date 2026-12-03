@@ -3,17 +3,19 @@ package handler
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/golang/protobuf/proto"
 
-	"github.com/james730922/wallet/service/internal/pb/zqbapis"
-	"github.com/james730922/wallet/service/internal/thirdparty/logger"
+	"github.com/james730922/wallet/service/internal/dto/request"
+	"github.com/james730922/wallet/service/internal/dto/response"
+	"github.com/james730922/wallet/service/internal/infrastructure/logger"
 	"github.com/james730922/wallet/service/internal/utils/ctxs"
 	"github.com/james730922/wallet/service/internal/utils/errs"
 )
@@ -24,40 +26,61 @@ func initHandlerTestLogger() {
 	handlerTestLoggerOnce.Do(logger.TestMock)
 }
 
-func TestBindProtoBufSupportsLegacyGeneratedMessages(t *testing.T) {
+func TestBindJSONUsesJSON(t *testing.T) {
 	initHandlerTestLogger()
 	gin.SetMode(gin.TestMode)
 
-	want := &zqbapis.LoginIdentifierPasswdReq{
+	want := &request.LoginRequest{
 		CountryCode: "886",
 		Mobile:      "0912345678",
 		Passwd:      "secret",
 	}
-	body, err := proto.Marshal(want)
+	body, err := json.Marshal(want)
 	if err != nil {
-		t.Fatalf("proto.Marshal() error = %v", err)
+		t.Fatalf("json.Marshal() error = %v", err)
 	}
 
 	recorder := httptest.NewRecorder()
 	ginCtx, _ := gin.CreateTestContext(recorder)
-	ginCtx.Request = httptest.NewRequest(http.MethodPost, "/api/v1/login", bytes.NewReader(body))
+	ginCtx.Request = httptest.NewRequest(http.MethodPost, "/api/login", bytes.NewReader(body))
 	self := ctxs.SetSessionID(context.Background(), "test-session")
 	ctxs.SetSelfContext(self, ginCtx)
 
-	got := &zqbapis.LoginIdentifierPasswdReq{}
-	if err := (CtxHandler{}).BindProtoBuf(ginCtx, got); err != nil {
-		t.Fatalf("BindProtoBuf() error = %v", err)
+	got := &request.LoginRequest{}
+	if err := (CtxHandler{}).BindJSON(ginCtx, got); err != nil {
+		t.Fatalf("BindJSON() error = %v", err)
 	}
-	if !proto.Equal(got, want) {
-		t.Fatalf("BindProtoBuf() = %v, want %v", got, want)
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("BindJSON() = %v, want %v", got, want)
 	}
 }
 
-func TestResponseProtoBufSupportsLegacyGeneratedMessages(t *testing.T) {
+func TestBindJSONAcceptsJSON(t *testing.T) {
 	initHandlerTestLogger()
 	gin.SetMode(gin.TestMode)
 
-	want := &zqbapis.LoginIdentifierPasswdResp{
+	body := `{"country_code":"86","mobile":"13800000000","passwd":"demo1234"}`
+	recorder := httptest.NewRecorder()
+	ginCtx, _ := gin.CreateTestContext(recorder)
+	ginCtx.Request = httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
+	ginCtx.Request.Header.Set("Content-Type", "application/json")
+	self := ctxs.SetSessionID(context.Background(), "test-session")
+	ctxs.SetSelfContext(self, ginCtx)
+
+	got := &request.LoginRequest{}
+	if err := (CtxHandler{}).BindJSON(ginCtx, got); err != nil {
+		t.Fatalf("BindJSON() error = %v", err)
+	}
+	if got.CountryCode != "86" || got.Mobile != "13800000000" || got.Passwd != "demo1234" {
+		t.Fatalf("BindJSON() = %v", got)
+	}
+}
+
+func TestResponseJSONUsesJSON(t *testing.T) {
+	initHandlerTestLogger()
+	gin.SetMode(gin.TestMode)
+
+	want := &response.LoginResponse{
 		Token:       "test-token",
 		CountryCode: "86",
 		Mobile:      "13800000000",
@@ -67,26 +90,49 @@ func TestResponseProtoBufSupportsLegacyGeneratedMessages(t *testing.T) {
 	self := ctxs.SetSessionID(context.Background(), "test-session")
 	ctxs.SetSelfContext(self, ginCtx)
 
-	if err := (CtxHandler{}).ResponseProtoBufStatusOK(ginCtx, want); err != nil {
-		t.Fatalf("ResponseProtoBufStatusOK() error = %v", err)
+	if err := (CtxHandler{}).ResponseJSONStatusOK(ginCtx, want); err != nil {
+		t.Fatalf("ResponseJSONStatusOK() error = %v", err)
 	}
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", recorder.Code, http.StatusOK)
 	}
-	if got := recorder.Header().Get("Content-Type"); got != ContentTypeProtoBuf {
-		t.Fatalf("Content-Type = %q, want %q", got, ContentTypeProtoBuf)
+	if got := recorder.Header().Get("Content-Type"); got != ContentTypeJSON {
+		t.Fatalf("Content-Type = %q, want %q", got, ContentTypeJSON)
 	}
 
-	got := &zqbapis.LoginIdentifierPasswdResp{}
-	if err := proto.Unmarshal(recorder.Body.Bytes(), got); err != nil {
+	got := &response.LoginResponse{}
+	if err := json.Unmarshal(recorder.Body.Bytes(), got); err != nil {
 		t.Fatalf("decode response: %v", err)
 	}
-	if !proto.Equal(got, want) {
+	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("response = %v, want %v", got, want)
 	}
 }
 
-func TestResponseProtoBufBadRequestSupportsLegacyGeneratedMessages(t *testing.T) {
+func TestResponseJSONReturnsJSONWhenRequested(t *testing.T) {
+	initHandlerTestLogger()
+	gin.SetMode(gin.TestMode)
+
+	recorder := httptest.NewRecorder()
+	ginCtx, _ := gin.CreateTestContext(recorder)
+	ginCtx.Request = httptest.NewRequest(http.MethodGet, "/api/example", nil)
+	ginCtx.Request.Header.Set("Accept", "application/json")
+	self := ctxs.SetSessionID(context.Background(), "test-session")
+	ctxs.SetSelfContext(self, ginCtx)
+
+	payload := &response.LoginResponse{Token: "test-token"}
+	if err := (CtxHandler{}).ResponseJSONStatusOK(ginCtx, payload); err != nil {
+		t.Fatalf("ResponseJSONStatusOK() error = %v", err)
+	}
+	if got := recorder.Header().Get("Content-Type"); !strings.HasPrefix(got, "application/json") {
+		t.Fatalf("Content-Type = %q", got)
+	}
+	if !strings.Contains(recorder.Body.String(), `"token":"test-token"`) {
+		t.Fatalf("body = %s", recorder.Body.String())
+	}
+}
+
+func TestResponseJSONErrorUsesJSON(t *testing.T) {
 	initHandlerTestLogger()
 	gin.SetMode(gin.TestMode)
 
@@ -95,15 +141,15 @@ func TestResponseProtoBufBadRequestSupportsLegacyGeneratedMessages(t *testing.T)
 	self := ctxs.SetSessionID(context.Background(), "test-session")
 	ctxs.SetSelfContext(self, ginCtx)
 
-	if err := (CtxHandler{}).ResponseProtoBufBadRequest(ginCtx, errs.MobileEmpty); err != nil {
-		t.Fatalf("ResponseProtoBufBadRequest() error = %v", err)
+	if err := (CtxHandler{}).ResponseJSONError(ginCtx, errs.MobileEmpty); err != nil {
+		t.Fatalf("ResponseJSONError() error = %v", err)
 	}
 	if recorder.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
 	}
 
-	got := &zqbapis.Error{}
-	if err := proto.Unmarshal(recorder.Body.Bytes(), got); err != nil {
+	got := &response.ErrorResponse{}
+	if err := json.Unmarshal(recorder.Body.Bytes(), got); err != nil {
 		t.Fatalf("decode response: %v", err)
 	}
 	if got.Code == "" || got.Message == "" {
@@ -111,7 +157,7 @@ func TestResponseProtoBufBadRequestSupportsLegacyGeneratedMessages(t *testing.T)
 	}
 }
 
-func TestResponseProtoBufBadRequestPreservesDefinedHTTPStatus(t *testing.T) {
+func TestResponseJSONErrorPreservesDefinedHTTPStatus(t *testing.T) {
 	initHandlerTestLogger()
 	gin.SetMode(gin.TestMode)
 
@@ -120,8 +166,8 @@ func TestResponseProtoBufBadRequestPreservesDefinedHTTPStatus(t *testing.T) {
 	self := ctxs.SetSessionID(context.Background(), "test-session")
 	ctxs.SetSelfContext(self, ginCtx)
 
-	if err := (CtxHandler{}).ResponseProtoBufBadRequest(ginCtx, errs.AuthOperationForbidden); err != nil {
-		t.Fatalf("ResponseProtoBufBadRequest() error = %v", err)
+	if err := (CtxHandler{}).ResponseJSONError(ginCtx, errs.AuthOperationForbidden); err != nil {
+		t.Fatalf("ResponseJSONError() error = %v", err)
 	}
 	if recorder.Code != http.StatusForbidden {
 		t.Fatalf("status = %d, want %d", recorder.Code, http.StatusForbidden)

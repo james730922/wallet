@@ -1,10 +1,11 @@
 package handler
 
 import (
-	"github.com/golang/protobuf/proto"
-	"github.com/james730922/wallet/service/internal/pb/zqbapis"
-	"github.com/james730922/wallet/service/internal/utils/errs"
+	"encoding/json"
 	"net/http"
+
+	"github.com/james730922/wallet/service/internal/dto/response"
+	"github.com/james730922/wallet/service/internal/utils/errs"
 )
 
 func newErrorHandler() ErrorHandlerUseCase {
@@ -16,11 +17,11 @@ type ErrorHandlerUseCase struct {
 
 type Error struct {
 	StatusCode int
-	InnerError *zqbapis.Error
+	InnerError *response.ErrorResponse
 }
 
 func (eh ErrorHandlerUseCase) Marshal(err error) []byte {
-	result, marshalErr := proto.Marshal(eh.Parse(err).InnerError)
+	result, marshalErr := json.Marshal(eh.Parse(err).InnerError)
 	if marshalErr != nil {
 		return []byte{}
 	}
@@ -34,7 +35,7 @@ func (eh ErrorHandlerUseCase) Parse(err error) *Error {
 		tmp := errs.CommonUnknownError
 		return &Error{
 			StatusCode: http.StatusInternalServerError,
-			InnerError: &zqbapis.Error{
+			InnerError: &response.ErrorResponse{
 				Code:    string(tmp.GetCode()),
 				Message: tmp.GetMessage(),
 			},
@@ -43,7 +44,7 @@ func (eh ErrorHandlerUseCase) Parse(err error) *Error {
 
 	return &Error{
 		StatusCode: e.GetStatusCode(),
-		InnerError: &zqbapis.Error{
+		InnerError: &response.ErrorResponse{
 			Code:    string(e.GetCode()),
 			Message: e.GetMessage(),
 		},
